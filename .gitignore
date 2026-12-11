@@ -1,0 +1,6 @@
+build/
+keystore/
+build-font.ttf
+app/assets/kuaile.ttf
+app/assets/kuaile-OFL.txt
+.DS_Store

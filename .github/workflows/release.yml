@@ -1,0 +1,49 @@
+# Builds the APK and attaches it to a GitHub Release named after VERSION.
+# Run it from the Actions tab (Run workflow) or by pushing a tag like v2.0.0.
+# Signing: the repository secrets KS_B64 (base64 of a PKCS12 keystore, alias "kacha") and KS_PASS
+# are used when set; otherwise build.sh signs with a throwaway debug key.
+name: Release APK
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Android platform and build tools
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;34.0.0" > /dev/null
+
+      - name: Subset the button font
+        run: pip install fonttools && python3 tools/subset_font.py
+
+      - name: Build
+        env:
+          KS_B64: ${{ secrets.KS_B64 }}
+          KS_PASS: ${{ secrets.KS_PASS }}
+        run: bash build.sh
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V="$(tr -d '[:space:]' < VERSION)"
+          TAG="v$V"
+          if ! gh release view "$TAG" > /dev/null 2>&1; then
+            gh release create "$TAG" --target "$GITHUB_SHA" --title "Kacha $V" \
+              --notes "Install the APK on Android 8.0 or later. The app appears as 打哈 on the home screen."
+          fi
+          gh release upload "$TAG" "build/kacha-$V.apk" --clobber
