@@ -2,15 +2,22 @@
 # Run it from the Actions tab (Run workflow) or by pushing a tag like v2.0.0.
 # Signing: the repository secrets KS_B64 (base64 of a PKCS12 keystore, alias "kacha") and KS_PASS
 # are used when set; otherwise build.sh signs with a throwaway debug key.
+# Every push to main also builds it and keeps the APK as a downloadable artifact of that run (no Release).
 name: Release APK
 
 on:
   workflow_dispatch:
   push:
+    branches: [main]
     tags: ['v*']
+    paths-ignore: ['**.md', 'docs/**', 'LICENSE']
 
 permissions:
   contents: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
 
 jobs:
   apk:
@@ -36,7 +43,15 @@ jobs:
           KS_PASS: ${{ secrets.KS_PASS }}
         run: bash build.sh
 
+      - name: Upload build
+        uses: actions/upload-artifact@v4
+        with:
+          name: kacha-apk
+          path: build/kacha-*.apk
+          if-no-files-found: error
+
       - name: Publish
+        if: github.event_name != 'push' || startsWith(github.ref, 'refs/tags/')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
