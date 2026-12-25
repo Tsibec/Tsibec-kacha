@@ -4,7 +4,7 @@ A tiny Android scratchpad with a jelly button. Type anything, tap the jelly, and
 
 ![Kacha at night with text typed, after a cut (a new star), by day, the notebook, and the settings sheet](docs/screenshot.png)
 
-**Download:** [Kacha APK](https://github.com/czynk5tcn2-afk/Tsibec-kacha/releases/latest) for Android 8.0+. The app is called 打哈 on your home screen; its interface is in Chinese.
+**Download:** [Kacha APK](https://github.com/Tsibec/Tsibec-kacha/releases/latest) for Android 8.0+. The app is called 打哈 on your home screen; its interface is in Chinese.
 
 中文：安卓剪贴板小本子。打完字点一下果冻「咔嚓」，全文复制并清空；手机开了跨设备剪贴板的话，电脑上直接就能粘贴。还能把随笔存进「本子」。从上面下载 APK，安卓 8 以上能装。
 
